@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Shopping Cart - E-Commerce{% endblock %}
+
+{% block content %}
+  <h1>Your Shopping Cart</h1>
+
+  {% if not cart_items %}
+    <p>Your cart is empty. <a href="{{ url_for('home') }}">Shop now!</a></p>
+  {% else %}
+    <form action="{{ url_for('checkout') }}" method="POST">
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Product</th>
+              <th scope="col" style="width: 100px;">Price</th>
+              <th scope="col" style="width: 100px;">Quantity</th>
+              <th scope="col" style="width: 100px;">Total</th>
+              <th scope="col" style="width: 60px;"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% set grand_total = 0 %}
+            {% for item in cart_items %}
+              {% set total_price = item.product.price * item.quantity %}
+              {% set grand_total = grand_total + total_price %}
+              <tr>
+                <td>
+                  <a href="{{ url_for('product_detail', id=item.product.id) }}">{{ item.product.name }}</a>
+                </td>
+                <td>$ {{ "%.2f"|format(item.product.price) }}</td>
+                <td>
+                  <input
+                    type="number"
+                    name="quantities[{{ item.product.id }}]"
+                    value="{{ item.quantity }}"
+                    min="1"
+                    class="form-control form-control-sm"
+                    style="width: 70px;"
+                  />
+                </td>
+                <td>$ {{ "%.2f"|format(total_price) }}</td>
+                <td>
+                  <a href="{{ url_for('remove_from_cart', product_id=item.product.id) }}" class="btn btn-sm btn-danger" title="Remove">
+                    &times;
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+            <tr>
+              <th colspan="3" class="text-end">Grand Total:</th>
+              <th>$ {{ "%.2f"|format(grand_total) }}</th>
+              <th></th>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Update Cart & Checkout</button>
+    </form>
+  {% endif %}
+{% endblock %}

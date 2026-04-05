@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} - E-Commerce{% endblock %}
+
+{% block content %}
+  <div class="row mb-5">
+    <div class="col-md-5">
+      <img src="{{ product.image_url }}" alt="{{ product.name }}" class="img-fluid rounded shadow" />
+    </div>
+
+    <div class="col-md-7">
+      <h1>{{ product.name }}</h1>
+      <p class="lead">{{ product.description }}</p>
+      <h4 class="text-primary">$ {{ "%.2f"|format(product.price) }}</h4>
+
+      <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST" class="mt-4">
+        <div class="mb-3">
+          <label for="quantity" class="form-label">Quantity</label>
+          <input type="number" name="quantity" id="quantity" class="form-control" value="1" min="1" required />
+        </div>
+        <button type="submit" class="btn btn-success btn-lg">Add to Cart</button>
+      </form>
+    </div>
+  </div>
+
+  {% if recommendations %}
+    <hr />
+    <h3>Users also bought</h3>
+    <div class="row row-cols-1 row-cols-md-4 g-4 mt-2">
+      {% for rec in recommendations %}
+        <div class="col">
+          <div class="card product-card h-100 shadow-sm">
+            <img src="{{ rec.image_url }}" class="card-img-top" alt="{{ rec.name }}" />
+            <div class="card-body d-flex flex-column">
+              <h6 class="card-title">{{ rec.name }}</h6>
+              <p class="card-text fw-bold">$ {{ "%.2f"|format(rec.price) }}</p>
+              <a href="{{ url_for('product_detail', id=rec.id) }}" class="btn btn-sm btn-outline-primary mt-auto">View</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endblock %}
